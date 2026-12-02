@@ -1,0 +1,69 @@
+<% is_sofia = OodAppkit.clusters.any? { |c| c.id.to_s == "sofia" } %>
+---
+# app-specific attributes
+attributes:
+  bc_num_hours_local:
+    label: "Number of hours"
+    widget: "number_field"
+    value: 4
+    min: 1
+    max: 4
+    step: 1
+  bc_vnc_idle: 0
+  bc_vnc_resolution:
+    required: true
+  desktop: "xfce"
+  resolution:
+    widget: "select"
+    label: "Screen resolution"
+    options:
+      - ["FullHD (1920x1080)", "1920x1080"]
+      - ["HD (1280x720)", "1280x720"]
+<%= ERB.new(File.read(File.expand_path("../common_files/extra_attributes.yml.erb", __dir__)), eoutvar: "@common_attrs").result(binding) %>
+  cluster:
+    widget: "select"
+    help: "Librechat can only be run on Anansi at the moment."
+    options:
+      - [
+          'anansi', 'anansi',
+          data-hide-dynamic-num-gpu-slots: true,
+          data-set-dynamic-num-gpu-slots: "",
+        ]
+  # Block users from fetching 0 shards. Should not give any issues with gpu/shard item switching
+  # since Librechat cannot be run on Hydra.
+  bc_num_shards_no_0:
+    label: "Fraction of GPU to use"
+    help: 'Select how much of a GPU to use for the job.'
+    widget: "select"
+    value: "1"
+    options:
+      - ["25%", "1"]
+      - ["50%", "2"]
+      - ["75%", "3"]
+      - ["100%", "4"]
+  ollama_models_dir:
+    label: "Ollama models directory"
+    help: "Optionally select your own Ollama models directory, containing <code>manifests</code> and <code>blobs</code> (default: <code>/databases/ollama</code>)."
+    widget: "path_selector"
+    show_files: false
+
+form:
+  - cluster
+<% if is_sofia %>
+  - sofia_queues
+  - auto_accounts
+<% end %>
+  - desktop
+  - global_num_cores
+  - dynamic_num_gpu_slots
+  - bc_num_shards_no_0
+  - bc_num_hours_local
+  - ollama_models_dir
+  - global_working_dir
+  - global_prerun
+  - bc_email_on_started
+  - global_advanced
+<% unless is_sofia %>
+  - auto_queues
+<% end %>
+  - global_advanced_num_nodes

@@ -1,0 +1,143 @@
+#!/usr/bin/bash -l
+
+# Helper function
+wait_for_file () {
+  local end=$((SECONDS + $2))
+  while [ ! -s "$1" ]; do
+    [ "$SECONDS" -lt "$end" ] || return 1
+    sleep .5
+  done
+}
+export -f wait_for_file
+
+set -x
+
+<%= ERB.new(File.read('../common_files/work_directory_change.sh.erb'), eoutvar: 'child').result(binding) %>
+
+# Benchmark info
+echo "TIMING - Starting main script at: $(date)"
+
+# Check GPU
+nvidia-smi -L || { echo "ERROR: no GPU"; exit 1; }
+
+# Select Ollama module
+ollama_cuda_versions=$(module -t avail ollama/ 2>/dev/null | grep "^ollama/.*CUDA")
+
+# Drop CUDA versions > 12 for pascal
+if [[ $VSC_ARCH_LOCAL == "broadwell" ]]; then
+  ollama_cuda_versions=$(echo "$ollama_cuda_versions" | \
+    awk -F'CUDA-' '{ split($2, version, "[.]"); if (version[1] <= 12) print }')
+fi
+
+# Pick latest version
+if [[ -n $ollama_cuda_versions ]]; then
+  modules_to_load=( "$(echo "$ollama_cuda_versions" | sort -V | tail -1)" )
+else
+  echo "ERROR: No supported versions"
+  exit 1
+fi
+
+export MODULES_TO_LOAD="${modules_to_load[*]}"
+
+# Ensure We have a TMPDIR
+if [ -z "$TMPDIR" ] || [ "$TMPDIR" == "/tmp" ]; then
+  TMPDIR="$(mktemp -d)"
+  export TMPDIR
+fi
+
+# Ports inside namespace
+export PORT=8080
+export LIBRECHAT_PORT=3080
+export OLLAMA_PORT=11434
+export MONGO_PORT=27017
+export HOST=127.0.0.1  # LibreChat's listen address
+
+# Data directories
+export LIBRECHAT_HOME="$VSC_DATA/.librechat"   # bound into the sif in namespace.sh
+mkdir -p "$LIBRECHAT_HOME" && chmod 700 "$LIBRECHAT_HOME"
+export LIBRECHAT_DATA_DIR="$LIBRECHAT_HOME/data"
+export MONGO_DATA_DIR="$LIBRECHAT_HOME/mongo"
+
+# Static config except for the model list fetched at runtime from OLLAMA_MODELS dir
+export CONFIG_PATH="$OOD_SESSION_STAGED_ROOT/librechat.yaml"
+
+# Access is secured via a cookie, not basic auth
+# Changing these values will make users lose access to their persisted librechat data
+export LIBRECHAT_EMAIL="${USER}@example.edu"
+export LIBRECHAT_FIXED_PASSWORD="librechat"
+
+# LibreChat stores the path as <base href> (the host does not matter)
+export DOMAIN_CLIENT="http://localhost/rnode/${host}/${port}"
+
+# Create secrets
+{ set +x; } 2>/dev/null
+
+# hex N: N random bytes as hex
+hex () { od -An -vtx1 -N"$1" /dev/urandom | tr -d ' \n'; }
+
+# Json Web Token: new each session
+JWT_SECRET="$(hex 32)" JWT_REFRESH_SECRET="$(hex 32)"
+export JWT_SECRET JWT_REFRESH_SECRET
+
+# Encryption key/IV: generated once and kept with the persisted data
+# Needed to decrypt persisted data
+SECRETS="$LIBRECHAT_HOME/secrets.env"
+[ -s "$SECRETS" ] || (
+    umask 077
+    printf 'CREDS_KEY=%s\nCREDS_IV=%s\n' \
+        "$(hex 32)" \
+        "$(hex 16)" > "$SECRETS"
+)
+set -a; . "$SECRETS"; set +a
+
+set -x
+
+# Create network namespace: Ollama, Mongo, LibreChat and Caddy start in it
+# slirp4netns gives network access inside the container and allows ood to get in
+
+NS_PID_FILE="$TMPDIR/ns.pid"  # Will store the PID of the namespace
+SLIRP_READY_FILE="$TMPDIR/slirp_ready"  # slirp will write to this once ready
+SLIRP_SOCKET="$(mktemp -u /tmp/slirp.XXXXXX)"   # short path: unix socket name limit
+
+export NS_PID_FILE SLIRP_READY_FILE
+
+# Start network namespace
+unshare -rn bash "$OOD_SESSION_STAGED_ROOT/namespace.sh" &
+UNSHARE_PID=$!
+
+# Wait until namespace exists
+if ! wait_for_file "$NS_PID_FILE" 15; then
+    echo "ERROR: network namespace did not start"
+    exit 1
+fi
+
+# Once the namespace exists slirp will create virtual network card (tap0 device) in it
+slirp4netns \
+  --configure \
+  --mtu=65520 \
+  --ready-fd=3 \
+  --api-socket "$SLIRP_SOCKET" \
+  "$(< "$NS_PID_FILE")" tap0 \
+  3>"$SLIRP_READY_FILE" \
+  &> "$OOD_SESSION_STAGED_ROOT/slirp.log" &
+
+SLIRP_PID=$!
+
+# Wait until tap0 device exists
+if ! wait_for_file "$SLIRP_READY_FILE" 15; then
+    echo "ERROR: slirp4netns not ready, see slirp.log"
+    exit 1
+fi
+
+# Use the slirp socket to add a forwarding rule
+# Connections to host:port get forwarded to caddy on PORT (8080) inside the ns
+printf '{"execute":"add_hostfwd","arguments":
+{"proto":"tcp","host_addr":"0.0.0.0","host_port":%d,
+"guest_addr":"10.0.2.100","guest_port":%d}}' \
+  "$port" "$PORT" |
+  nc -U "$SLIRP_SOCKET"
+echo
+
+wait "$UNSHARE_PID"
+kill "$SLIRP_PID" 2>/dev/null
+rm -f "$SLIRP_SOCKET"

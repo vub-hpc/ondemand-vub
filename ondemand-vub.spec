@@ -10,7 +10,7 @@ install -Dpm644 %{_datadir}/ondemand-vub/%1/ondemand.d/general_options.yml %{_sy
 
 Summary: Scripts, customizations and tools for Open OnDemand
 Name: ondemand-vub
-Version: 2.68
+Version: 2.69
 Release: 1
 BuildArch: noarch
 License: GPL
@@ -106,8 +106,11 @@ chmod 0750 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/abaqus
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/applied_cfd_desktop
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
 
 %changelog
+* Tue Dec 02 2026 Jarne Renders <jarne.thijs.renders@vub.be>
+- Add a LibreChat with Ollama app
 * Tue Nov 23 2026 Jarne Renders <jarne.thijs.renders@vub.be>
 - Always load latest compatible Ollama w CUDA module
 * Tue Nov 10 2026 Jarne Renders <jarne.thijs.renders@vub.be>
