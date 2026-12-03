@@ -1,7 +1,7 @@
 ---
 name: Librechat with Ollama
 category: Interactive Apps
-subcategory: AI
+subcategory: Testing
 role: batch_connect
 description: |
   This app will launch a LibreChat UI with Ollama.
