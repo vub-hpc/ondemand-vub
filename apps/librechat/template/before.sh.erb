@@ -10,6 +10,34 @@ export LIBRE_PORT="$port"
 export OOD_TOKEN_NAME="<%= session.id %>"
 export OOD_TOKEN="$password"
 
+# Persisted data, bound into the sif in namespace.sh
+export LIBRECHAT_HOME="$VSC_DATA/.librechat"
+mkdir -p "$LIBRECHAT_HOME" && chmod 700 "$LIBRECHAT_HOME"
+
+# Create secrets
+
+# hex N: N random bytes as hex
+hex () { od -An -vtx1 -N"$1" /dev/urandom | tr -d ' \n'; }
+
+# Json Web Token: new each session
+JWT_SECRET="$(hex 32)" JWT_REFRESH_SECRET="$(hex 32)"
+export JWT_SECRET JWT_REFRESH_SECRET
+
+# Generated once and kept with the persisted data:
+# encryption key/IV to decrypt persisted data, password for the view's auto-login
+SECRETS="$LIBRECHAT_HOME/secrets.env"
+[ -s "$SECRETS" ] || (
+    umask 077
+    printf 'CREDS_KEY=%s\nCREDS_IV=%s\nLIBRECHAT_PASSWORD=%s\n' \
+        "$(hex 32)" \
+        "$(hex 16)" \
+        "$(hex 32)" > "$SECRETS"
+)
+set -a; . "$SECRETS"; set +a
+
+# Written to connection.yml
+librechat_password="$LIBRECHAT_PASSWORD"
+
 # Set Apptainer Image
 export LIBRE_IMAGE="/apps/brussel/containers/librechat/librechat-0.8.9.sif"
 

@@ -33,6 +33,6 @@ window.libreLogin = async function (ev) {
 <form id="<%= form_id %>" action="/rnode/<%= host %>/<%= port %>/" onsubmit="return libreLogin(event)"
       data-token="<%= password %>"
       data-email="<%= ENV['USER'] %>@example.edu"
-      data-password="librechat">
+      data-password="<%= librechat_password %>">
   <button class="btn btn-primary" type="submit">Connect to Ollama and LibreChat</button>
 </form>

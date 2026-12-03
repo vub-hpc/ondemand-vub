@@ -27,14 +27,15 @@ mongod \
 
 # Create LibreChat user; first user is admin
 # Librechat persisted data is tied to this user
+# The password is answered on stdin: as an argument it would show up in ps
 out=$(
     cd /app &&
-    printf 'y\n' |
+    printf '%s\n' "$LIBRECHAT_PASSWORD" |
     npm run create-user -- \
         "$LIBRECHAT_EMAIL" \
         "$USER" \
         "$USER" \
-        "$LIBRECHAT_FIXED_PASSWORD" 2>&1
+        --email-verified=true 2>&1
 ) || {
     if grep -q 'already exists' <<< "$out"; then
         echo "LibreChat user already exists; continuing."

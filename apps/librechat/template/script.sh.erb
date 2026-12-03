@@ -38,9 +38,7 @@ export OLLAMA_PORT=11434
 export MONGO_PORT=27017
 export HOST=127.0.0.1  # LibreChat's listen address
 
-# Data directories
-export LIBRECHAT_HOME="$VSC_DATA/.librechat"   # bound into the sif in namespace.sh
-mkdir -p "$LIBRECHAT_HOME" && chmod 700 "$LIBRECHAT_HOME"
+# Data directories (LIBRECHAT_HOME and the secrets are set in before.sh)
 export LIBRECHAT_DATA_DIR="$LIBRECHAT_HOME/data"
 export MONGO_DATA_DIR="$LIBRECHAT_HOME/mongo"
 
@@ -48,35 +46,11 @@ export MONGO_DATA_DIR="$LIBRECHAT_HOME/mongo"
 export CONFIG_PATH="$OOD_SESSION_STAGED_ROOT/librechat.yaml"
 
 # Access is secured via a cookie, not basic auth
-# Changing these values will make users lose access to their persisted librechat data
+# Changing this value will make users lose access to their persisted librechat data
 export LIBRECHAT_EMAIL="${USER}@example.edu"
-export LIBRECHAT_FIXED_PASSWORD="librechat"
 
 # LibreChat stores the path as <base href> (the host does not matter)
 export DOMAIN_CLIENT="http://localhost/rnode/${host}/${port}"
-
-# Create secrets
-{ set +x; } 2>/dev/null
-
-# hex N: N random bytes as hex
-hex () { od -An -vtx1 -N"$1" /dev/urandom | tr -d ' \n'; }
-
-# Json Web Token: new each session
-JWT_SECRET="$(hex 32)" JWT_REFRESH_SECRET="$(hex 32)"
-export JWT_SECRET JWT_REFRESH_SECRET
-
-# Encryption key/IV: generated once and kept with the persisted data
-# Needed to decrypt persisted data
-SECRETS="$LIBRECHAT_HOME/secrets.env"
-[ -s "$SECRETS" ] || (
-    umask 077
-    printf 'CREDS_KEY=%s\nCREDS_IV=%s\n' \
-        "$(hex 32)" \
-        "$(hex 16)" > "$SECRETS"
-)
-set -a; . "$SECRETS"; set +a
-
-set -x
 
 # Create network namespace: Ollama, Mongo, LibreChat and Caddy start in it
 # slirp4netns gives network access inside the container and allows ood to get in
