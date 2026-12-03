@@ -75,6 +75,7 @@ payload=$(
 )
 
 # JWT_SECRET will be visible in ps while openssl runs
+# TODO: with OpenSSL >= 4.0 in the image, use -hmac-env JWT_SECRET to keep it out of ps
 signature=$(
     printf '%s.%s' "$header" "$payload" |
     openssl dgst -sha256 -hmac "$JWT_SECRET" -binary |
