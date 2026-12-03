@@ -1,0 +1,17 @@
+version: 1.3.19   # required; config file format version expected by LibreChat v0.8.9
+endpoints:
+  custom:
+    - name: "Ollama"
+      apiKey: "ollama"
+      baseURL: "http://127.0.0.1:${OLLAMA_PORT}/v1"   # expanded by LibreChat at runtime
+      models:
+        default: ["llama3.2:3b"]   # only used if the fetch below fails
+        fetch: true                # fetches the models Ollama serves from OLLAMA_MODELS
+      titleModel: "current_model"
+interface:
+  fileSearch: false   # file search needs the RAG API, which we do not run
+fileConfig:
+  # Attached PDFs go to the model as extracted text since Ollama rejects PDF files
+  defaultLLMDeliveryPath:
+    overrides:
+      "application/pdf": "text"

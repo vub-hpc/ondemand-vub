@@ -16,21 +16,8 @@ modules_to_load=("code-cli")
 
 # Optionally load ollama on Hydra
 <% if !is_sofia and context.use_ollama.to_s == '1' %>
-ollama_cuda_versions=$(module -t avail ollama/ 2>/dev/null | grep "^ollama/.*CUDA")
-
-# Drop CUDA versions > 12 for pascal
-if [[ $VSC_ARCH_LOCAL == "broadwell" ]]; then
-  ollama_cuda_versions=$(echo "$ollama_cuda_versions" | \
-    awk -F'CUDA-' '{ split($2, version, "[.]"); if (version[1] <= 12) print }')
-fi
-
-# Pick latest version
-if [[ -n $ollama_cuda_versions ]]; then
-  modules_to_load+=( "$(echo "$ollama_cuda_versions" | sort -V | tail -1)" )
-else
-  echo "ERROR: No supported versions"
-  exit 1
-fi
+<%= File.read(session.app.root.join('../common_files/ollama_module.sh')) %>
+modules_to_load+=("$(latest_ollama_module)") || exit 1
 <% end %>
 
 echo "Modules to load: ${modules_to_load[*]}"
