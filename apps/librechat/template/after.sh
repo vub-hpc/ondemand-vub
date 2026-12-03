@@ -1,9 +1,11 @@
 # The slirp hostfwd opens ${port} before LibreChat is up, so a port check passes too early;
 # instead ask LibreChat's /health through Caddy (with the gate cookie)
+# The cookie is passed on stdin (-H @-) so the token does not show up in ps
 wait_until_librechat_ready () {
   local maxwait=$1
   while ((maxwait-- > 0)); do
-    curl -sf -o /dev/null -b "_ood_token_${OOD_TOKEN_NAME}=${OOD_TOKEN}" "http://localhost:${port}/health" && return
+    curl -sf -o /dev/null -H @- "http://localhost:${port}/health" \
+      <<< "Cookie: _ood_token_${OOD_TOKEN_NAME}=${OOD_TOKEN}" && return
     sleep 1
   done
   return 1
