@@ -9,16 +9,6 @@ attributes:
     min: 1
     max: 4
     step: 1
-  bc_vnc_idle: 0
-  bc_vnc_resolution:
-    required: true
-  desktop: "xfce"
-  resolution:
-    widget: "select"
-    label: "Screen resolution"
-    options:
-      - ["FullHD (1920x1080)", "1920x1080"]
-      - ["HD (1280x720)", "1280x720"]
 <%= ERB.new(File.read(File.expand_path("../common_files/extra_attributes.yml.erb", __dir__)), eoutvar: "@common_attrs").result(binding) %>
   cluster:
     widget: "select"
@@ -53,7 +43,6 @@ form:
   - sofia_queues
   - auto_accounts
 <% end %>
-  - desktop
   - global_num_cores
   - dynamic_num_gpu_slots
   - bc_num_shards_no_0
