@@ -5,22 +5,9 @@
 # Benchmark info
 echo "TIMING - Starting main script at: $(date)"
 
-ollama_cuda_versions=$(module -t avail ollama/ 2>/dev/null | grep "^ollama/.*CUDA")
-
-# Drop CUDA versions > 12 for pascal
-if [[ $VSC_ARCH_LOCAL == "broadwell" ]]; then
-  ollama_cuda_versions=$(echo "$ollama_cuda_versions" | \
-    awk -F'CUDA-' '{ split($2, version, "[.]"); if (version[1] <= 12) print }')
-fi
-
-# Pick latest version
-if [[ -n $ollama_cuda_versions ]]; then
-  modules_to_load=( "$(echo "$ollama_cuda_versions" | sort -V | tail -1)" )
-else
-  echo "ERROR: No supported versions"
-  exit 1
-fi
-
+# Select Ollama module
+<%= File.read(session.app.root.join('../common_files/ollama_module.sh')) %>
+modules_to_load+=("$(latest_ollama_module)") || exit 1
 export MODULES_TO_LOAD="${modules_to_load[*]}"
 
 # Set VGL_DISPLAY to a GPU card if available, otherwise to Mesa llvmpipe
