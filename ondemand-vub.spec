@@ -10,7 +10,7 @@ install -Dpm644 %{_datadir}/ondemand-vub/%1/ondemand.d/general_options.yml %{_sy
 
 Summary: Scripts, customizations and tools for Open OnDemand
 Name: ondemand-vub
-Version: 2.70
+Version: 2.71
 Release: 1
 BuildArch: noarch
 License: GPL
@@ -109,6 +109,8 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
 
 %changelog
+* Wed Dec 09 2026 Jarne Renders <jarne.thijs.renders@vub.be>
+- Prefer hardware egl devices
 * Tue Dec 03 2026 Jarne Renders <jarne.thijs.renders@vub.be>
 - Extract loading of ollama module to common file
 * Tue Dec 02 2026 Jarne Renders <jarne.thijs.renders@vub.be>
