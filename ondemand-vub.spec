@@ -81,7 +81,8 @@ done
 %defattr(-,root,root,-)
 /etc/ood/config/apps/myjobs/templates
 /etc/ood/config/apps/dashboard/initializers/ood.rb
-/etc/ood/config/apps/dashboard/views/widgets/_news.html.erb
+/etc/ood/config/apps/dashboard/views/widgets/_news.html
+/etc/ood/config/apps/dashboard/views/widgets/_vsc_status.html.erb
 /etc/ood/config/ondemand.d/global_bc_items.yml.erb
 /var/www/ood/public
 /var/www/ood/apps/sys
