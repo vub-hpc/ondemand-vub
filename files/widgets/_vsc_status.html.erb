@@ -2,25 +2,7 @@
 <% status_page = is_sofia ? "tier1_compute" : "tier2_brussels" %>
 <% status_title = is_sofia ? "Tier-1 Compute status" : "Tier-2 Brussel status" %>
 <br>
-<div id="vsc-status-widget" style="display: none;">
-  <iframe id="vsc-status-frame" title="<%= status_title %>"
-          sandbox="allow-popups allow-popups-to-escape-sandbox"
-          style="width: 100%; height: 250px; border: 0;"></iframe>
-</div>
-
-<script>
-  (function () {
-    var url = 'https://status.vscentrum.be/embed/<%= status_page %>.html';
-    fetch(url, { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw r; return r.text(); })
-      .then(function (html) {
-        // number of incidents shown on the status page
-        var match = html.match(/data-incidents="(\d+)"/);
-        if (!match || match[1] === '0') return;
-        document.getElementById('vsc-status-frame').src = url;
-        document.getElementById('vsc-status-widget').style.display = 'block';
-      })
-      .catch(function () {});  // unavailable: show nothing
-  })();
-</script>
-
+<iframe title="<%= status_title %>"
+        src="https://status.vscentrum.be/embed/<%= status_page %>.html"
+        sandbox="allow-popups allow-popups-to-escape-sandbox"
+        style="width: 100%; height: 250px; border: 0;"></iframe>
