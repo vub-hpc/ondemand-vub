@@ -10,7 +10,7 @@ install -Dpm644 %{_datadir}/ondemand-vub/%1/ondemand.d/general_options.yml %{_sy
 
 Summary: Scripts, customizations and tools for Open OnDemand
 Name: ondemand-vub
-Version: 2.72
+Version: 2.73
 Release: 1
 BuildArch: noarch
 License: GPL
@@ -110,6 +110,8 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
 
 %changelog
+* Fri Dec 11 2026 Jarne Renders <jarne.thijs.renders@vub.be>
+- Fixes for sofia vnc for new vnc image (EESSI, gpfs)
 * Thu Dec 10 2026 Samuel Moors <samuel.moors@vub.be>
 - Show VSC status widget on dashboard
 * Wed Dec 09 2026 Jarne Renders <jarne.thijs.renders@vub.be>

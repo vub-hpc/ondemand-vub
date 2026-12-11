@@ -9,12 +9,17 @@ echo "Launching desktop '<%= context.desktop %>'..."
 xfce_container=/apps/sofia/containers/xfce/xfce.sif
 if [ -e "$xfce_container" ]; then
     echo "Launched as a container."
+    # We pre-set LD_LIBRARY_PATH since otherwise
+    # --nv puts the container's /lib64 in LD_LIBRARY_PATH, which breaks EESSI
     apptainer exec --nv \
         --bind /run/user:/run/user \
         --bind /apps/sofia/containers/xfce/site:/usr/share/backgrounds/site/ \
         --bind /var/spool/slurmd \
         --bind /run/munge \
         --bind /databases \
+        --bind /usr/lpp/mmfs/lib/libgpfs.so:/usr/lib64/libgpfs.so \
+        --bind /cvmfs:/cvmfs \
+        --env LD_LIBRARY_PATH=/.singularity.d/libs \
         "$xfce_container" \
         bash -s << 'END'
 # Set VGL_DISPLAY to a GPU card if available, otherwise to Mesa llvmpipe
