@@ -9,8 +9,17 @@ echo "Launching desktop '<%= context.desktop %>'..."
 xfce_container=/apps/sofia/containers/xfce/xfce.sif
 if [ -e "$xfce_container" ]; then
     echo "Launched as a container."
-    # We pre-set LD_LIBRARY_PATH since otherwise
-    # --nv puts the container's /lib64 in LD_LIBRARY_PATH, which breaks EESSI
+
+    # Workaround to fix EESSI's GPU detection inside Lmod 9.2.3+'s
+    # source_sh environment (which clears LD_LIBRARY_PATH)
+    gpu_bind=""
+    if [ -e /usr/lib64/libnvidia-ml.so.1 ]; then
+        gpu_bind="--bind /usr/lib64/libnvidia-ml.so.1"
+    fi
+
+    # We pre-set LD_LIBRARY_PATH since otherwise --nv puts
+    # the image's /lib64 in LD_LIBRARY_PATH, which gives glibc
+    # compatibility issues when using EESSI
     apptainer exec --nv \
         --bind /run/user:/run/user \
         --bind /apps/sofia/containers/xfce/site:/usr/share/backgrounds/site/ \
@@ -19,6 +28,7 @@ if [ -e "$xfce_container" ]; then
         --bind /databases \
         --bind /usr/lpp/mmfs/lib/libgpfs.so:/usr/lib64/libgpfs.so \
         --bind /cvmfs:/cvmfs \
+        "$gpu_bind" \
         --env LD_LIBRARY_PATH=/.singularity.d/libs \
         "$xfce_container" \
         bash -s << 'END'
