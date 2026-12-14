@@ -111,6 +111,7 @@ chmod 0750 %{_localstatedir}/www/ood/apps/sys/abaqus
 # 2610399 is the gid for the bbigdata2627 group
 chown root:2610399 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0750 %{_localstatedir}/www/ood/apps/sys/spark
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/spe_desktop
 
 %post sofia
 %install_cluster_files sofia
@@ -118,6 +119,7 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/abaqus
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/applied_cfd_desktop
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/spe_desktop
 
 %post spe
 %install_cluster_files spe
@@ -132,6 +134,7 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/file-editor
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/gaussview
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/interactive-shell
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/jupyter-lab
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/KasmVNC_desktop
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/matlab
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/module-browser
@@ -143,6 +146,7 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/shell
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/slicer
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/tensorboard
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/vub_desktop
 
 %changelog
 * Fri Dec 14 2026 Alex Domingo <alex.domingo.toro@vub.be>
