@@ -1,0 +1,38 @@
+<script> // Sets the Caddy cookie, logs into LibreChat
+window.libreLogin = async function (ev) {
+  // Set cookie
+  ev.preventDefault();
+  const f = ev.target;
+  const sid = f.closest(".card.session-panel")?.dataset.id;
+  const path = new URL(f.action).pathname;
+  const expires = new Date(Date.now() + 7*24*60*60*1000).toUTCString();
+  if (!sid) return false;
+  document.cookie = `_ood_token_${sid}=${f.dataset.token}; Expires=${expires}; Path=${path}; SameSite=Lax; Secure`;
+
+  // Do auto-login
+  const w = window.open("", "_blank");  // inside the click, so popup blockers allow it
+  if (w) w.opener = null;               // same effect as "noopener"
+  try {
+    const r = await fetch(path + "api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: f.dataset.email, password: f.dataset.password })
+    });
+    if (!r.ok) throw new Error("login failed: " + r.status);
+  } catch (e) { // Should not happen, give useful message anyway
+    console.error(e);
+    if (w) w.close();
+    alert("Could not log in to LibreChat. Contact HPC support at hpc@vub.be with your VSC id and session ID.");
+    return false;
+  }
+  (w || window).location = path;        // popup blocked: open in this tab
+  return false;
+};
+</script>
+
+<form id="<%= form_id %>" action="/rnode/<%= host %>/<%= port %>/" onsubmit="return libreLogin(event)"
+      data-token="<%= password %>"
+      data-email="<%= ENV['USER'] %>@example.edu"
+      data-password="<%= librechat_password %>">
+  <button class="btn btn-primary" type="submit">Connect to Ollama and LibreChat</button>
+</form>

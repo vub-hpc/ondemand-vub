@@ -16,6 +16,7 @@ dashboard_layout:
       widgets:
       - pinned_apps
       - recently_used_apps
+      - vsc_status
       - news
     - width: 2
 files_enable_shell_button: true

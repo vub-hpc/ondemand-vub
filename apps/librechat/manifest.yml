@@ -1,0 +1,12 @@
+---
+name: Librechat with Ollama
+category: Interactive Apps
+subcategory: Testing
+role: batch_connect
+description: |
+  This app will launch a LibreChat UI with Ollama.
+
+icon: "icon.png"
+tile:
+  title: "Librechat with Ollama"
+  sub_caption: ""

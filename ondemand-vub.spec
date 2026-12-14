@@ -10,8 +10,8 @@ install -Dpm644 %{_datadir}/ondemand-vub/%1/ondemand.d/general_options.yml %{_sy
 
 Summary: Scripts, customizations and tools for Open OnDemand
 Name: ondemand-vub
-Version: 2.69
-Release: 2
+Version: 2.73
+Release: 1
 BuildArch: noarch
 License: GPL
 Group: Applications/System
@@ -89,6 +89,7 @@ done
 /etc/ood/config/apps/myjobs/templates
 /etc/ood/config/apps/dashboard/initializers/ood.rb
 /etc/ood/config/apps/dashboard/views/widgets/_news.html
+/etc/ood/config/apps/dashboard/views/widgets/_vsc_status.html.erb
 /etc/ood/config/ondemand.d/global_bc_items.yml.erb
 /var/www/ood/public
 /var/www/ood/apps/sys
@@ -115,6 +116,7 @@ chmod 0750 %{_localstatedir}/www/ood/apps/sys/spark
 %install_cluster_files sofia
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/abaqus
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/applied_cfd_desktop
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
 
 %post spe
@@ -130,6 +132,7 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/file-editor
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/gaussview
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/interactive-shell
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/jupyter-lab
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/matlab
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/module-browser
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/open-webui
@@ -142,7 +145,7 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/tensorboard
 
 %changelog
-* Fri Nov 27 2026 Alex Domingo <alex.domingo.toro@vub.be>
+* Fri Dec 14 2026 Alex Domingo <alex.domingo.toro@vub.be>
 - Add portal configuration for SPE
 * Tue Nov 23 2026 Jarne Renders <jarne.thijs.renders@vub.be>
 - Always load latest compatible Ollama w CUDA module

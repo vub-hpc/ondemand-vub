@@ -1,0 +1,25 @@
+# The only entry point: slirp4netns forwards the session's $port here.
+# {$VAR} placeholders are filled from the environment when Caddy starts (see launch.sh).
+{
+	# No admin API: never needed, and it listens on "localhost", which the sif's
+	# /etc/hosts does not define
+	admin off
+	# Don't save the running config (with the token and JWT filled in) to ~/.config/caddy
+	persist_config off
+}
+
+:{$PORT} {
+	log {
+		output stdout
+		format console
+	}
+
+	# Cookie gate: only the browser that got the session cookie from the OOD view gets in
+	@denied not header_regexp Cookie (^|;\s*)_ood_token_{$OOD_TOKEN_NAME}={$OOD_TOKEN}(;|$)
+	respond @denied 403
+
+	# Inject the user's JWT: OOD's Apache strips the browser's Authorization header
+	reverse_proxy 127.0.0.1:{$LIBRECHAT_PORT} {
+		header_up Authorization "Bearer {$LIBRECHAT_JWT}"
+	}
+}
