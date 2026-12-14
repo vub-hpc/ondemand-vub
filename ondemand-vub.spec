@@ -147,6 +147,14 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/tensorboard
 %changelog
 * Fri Dec 14 2026 Alex Domingo <alex.domingo.toro@vub.be>
 - Add portal configuration for SPE
+* Thu Dec 10 2026 Samuel Moors <samuel.moors@vub.be>
+- Show VSC status widget on dashboard
+* Wed Dec 09 2026 Jarne Renders <jarne.thijs.renders@vub.be>
+- Prefer hardware egl devices
+* Tue Dec 03 2026 Jarne Renders <jarne.thijs.renders@vub.be>
+- Extract loading of ollama module to common file
+* Tue Dec 02 2026 Jarne Renders <jarne.thijs.renders@vub.be>
+- Add a LibreChat with Ollama app
 * Tue Nov 23 2026 Jarne Renders <jarne.thijs.renders@vub.be>
 - Always load latest compatible Ollama w CUDA module
 * Tue Nov 10 2026 Jarne Renders <jarne.thijs.renders@vub.be>

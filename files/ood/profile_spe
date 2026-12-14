@@ -15,7 +15,7 @@ if [ -n "$PUNUSER" ]; then
     logger -- "Setting the VSC variables for $PUNUSER"
     eval "$(runuser -u "${PUNUSER}" -- python3 /usr/bin/vsc_env bash)"
 
-    export OOD_DATAROOT=${VSC_HOME}/.ondemand/${VSC_INSTITUTE_LOCAL:-data}/
+    export OOD_DATAROOT="/secure/home/${PUNUSER}"
 
     runuser -u "${PUNUSER}" bash /etc/profile.d/vscautokey.sh &
 fi
