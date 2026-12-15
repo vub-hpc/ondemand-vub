@@ -1,7 +1,8 @@
 <% is_sofia = OodAppkit.clusters.any? { |c| c.id.to_s == "sofia" } %>
+<% is_spe = OodAppkit.clusters.any? { |c| c.id.to_s == "manticore" } %>
   cluster:
     widget: "select"
-<% if is_sofia %>
+<% if is_sofia || is_spe %>
     hide_by_default: true
 <% end %>
     options: <%

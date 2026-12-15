@@ -1,0 +1,35 @@
+---
+desktop:
+  gpu:
+    hw3d: GPUBOOL
+    drinode: DRIPATH
+network:
+  websocket_port: WEBSOCKET_PORT
+  use_ipv6: false
+  ssl:
+    pem_certificate: /dev/null
+    pem_key: /dev/null
+    require_ssl: false
+  udp:
+    public_ip: HOSTIP
+server:
+  http:
+    httpd_directory: HTTPD
+  allow_environment_variables_to_override_config_settings: false
+logging:
+  level: LOGLEVEL
+runtime_configuration:
+  allow_client_to_override_kasm_server_settings: false
+  allow_override_standard_vnc_server_settings: true
+  allow_override_list:
+    - pointer.enabled
+user_session:
+  session_type: exclusive
+  new_session_disconnects_existing_exclusive_session: true
+data_loss_prevention:
+  clipboard:
+    server_to_client:
+      enabled: false
+      primary_clipboard_enabled: false
+    client_to_server:
+      enabled: false
