@@ -15,7 +15,7 @@
     - "--ntasks=1"
   <% end %>
 <% end %>
-<% if dynamic_num_gpu_slots.to_i > 0 %>
+<% if cluster.to_s != "anansi" && dynamic_num_gpu_slots.to_i > 0 %>
     - "--gpus-per-node=<%= dynamic_num_gpu_slots.to_i %>"
 <% end %>
 <% if global_bc_num_shards.to_i > 0  %>
