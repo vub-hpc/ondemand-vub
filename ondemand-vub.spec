@@ -149,8 +149,10 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/tensorboard
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/vub_desktop
 
 %changelog
-* Fri Dec 14 2026 Alex Domingo <alex.domingo.toro@vub.be>
+* Fri Dec 18 2026 Alex Domingo <alex.domingo.toro@vub.be>
 - Add portal configuration for SPE
+* Fri Dec 18 2026 Cintia Willemyns <cintia.willemyns@vub.be>
+- Fix GPU resource submission errors on Anansi in Chromium-based browsers.
 * Fri Dec 11 2026 Jarne Renders <jarne.thijs.renders@vub.be>
 - Fixes for sofia vnc for new vnc image (EESSI, gpfs)
 * Thu Dec 10 2026 Samuel Moors <samuel.moors@vub.be>
