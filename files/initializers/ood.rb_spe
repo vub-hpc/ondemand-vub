@@ -1,0 +1,7 @@
+# /etc/ood/config/apps/dashboard/initializers/ood.rb
+Rails.application.config.after_initialize do
+  OodFilesApp.candidate_favorite_paths.tap do |paths|
+    paths.clear()
+    paths << FavoritePath.new(Pathname.new("/secure/dropbox"), title: "Secure Dropbox")
+  end
+end

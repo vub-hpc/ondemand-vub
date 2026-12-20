@@ -6,7 +6,8 @@
 install -Dpm644 %{_datadir}/ondemand-vub/%1/ood/profile %{_sysconfdir}/ood/profile ; \
 install -Dpm644 %{_datadir}/ondemand-vub/%1/locales/en.yml %{_sysconfdir}/ood/config/locales/en.yml ; \
 install -Dpm644 %{_datadir}/ondemand-vub/%1/html/custom_styles.css %{_localstatedir}/www/ood/public/custom_styles.css ; \
-install -Dpm644 %{_datadir}/ondemand-vub/%1/ondemand.d/general_options.yml %{_sysconfdir}/ood/config/ondemand.d/general_options.yml
+install -Dpm644 %{_datadir}/ondemand-vub/%1/ondemand.d/general_options.yml %{_sysconfdir}/ood/config/ondemand.d/general_options.yml ; \
+install -Dpm644 %{_datadir}/ondemand-vub/%1/initializers/ood.rb %{_sysconfdir}/ood/config/apps/dashboard/initializers/ood.rb
 
 Summary: Scripts, customizations and tools for Open OnDemand
 Name: ondemand-vub
@@ -54,9 +55,6 @@ Open OnDemand customizations for SPE
 %build
 
 %install
-%{__mkdir_p} %{buildroot}%{_sysconfdir}/ood/config/apps/dashboard/initializers
-%{__install} -pm644 ood.rb %{buildroot}%{_sysconfdir}/ood/config/apps/dashboard/initializers/
-
 %{__mkdir_p} %{buildroot}%{_sysconfdir}/ood/config/apps/myjobs
 %{__cp} -pr templates %{buildroot}%{_sysconfdir}/ood/config/apps/myjobs/
 
@@ -79,6 +77,8 @@ for cluster in hydra sofia spe; do
         %{buildroot}%{_datadir}/ondemand-vub/$cluster/html/custom_styles.css
     install -Dpm644 ood/profile_$cluster \
         %{buildroot}%{_datadir}/ondemand-vub/$cluster/ood/profile
+    install -Dpm644 initializers/ood.rb_$cluster \
+        %{buildroot}%{_datadir}/ondemand-vub/$cluster/initializers/ood.rb
 done
 
 %{__mkdir_p} %{buildroot}%{_sysconfdir}/ood/config/apps/dashboard/views
@@ -87,7 +87,6 @@ done
 %files
 %defattr(-,root,root,-)
 /etc/ood/config/apps/myjobs/templates
-/etc/ood/config/apps/dashboard/initializers/ood.rb
 /etc/ood/config/apps/dashboard/views/widgets/_news.html
 /etc/ood/config/apps/dashboard/views/widgets/_vsc_status.html.erb
 /etc/ood/config/ondemand.d/global_bc_items.yml.erb
