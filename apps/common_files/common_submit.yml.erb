@@ -1,4 +1,5 @@
 <% is_sofia = OodAppkit.clusters.any? { |c| c.id.to_s == "sofia" } %>
+<% is_spe = OodAppkit.clusters.any? { |c| c.id.to_s == "manticore" } %>
 <% sofia_gpu_partition = is_sofia && sofia_queues.to_s.match?(/_h\d+$/) %>
     - "--nodes=<%= [global_advanced_num_nodes.to_i, 1].max %>"
 <% # On sofia non-GPU partitions: one task per node, cores via --cpus-per-task. %>
@@ -21,8 +22,13 @@
 <% if global_bc_num_shards.to_i > 0  %>
     - "--gres=shard:<%= global_bc_num_shards.to_i %>"
 <% end %>
+<% if is_spe %>
+    - "--exclusive"
+<% end %>
 <% if is_sofia %>
   queue_name: "<%= sofia_queues %>"
+<% elsif is_spe %>
+  queue_name: "zen3_spe"
 <% elsif auto_queues.to_s.strip.empty? %>
   # WARNING: Don't add sbatch args after this template. When auto_queues is empty, YAML may treat them as queue_name.
   queue_name:
