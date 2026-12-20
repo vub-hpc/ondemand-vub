@@ -130,7 +130,6 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/bioimage_analysis_desktop
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/b-txt-applications
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/code-server
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/code-tunnel
-chmod 0000 %{_localstatedir}/www/ood/apps/sys/file-editor
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/gaussview
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/interactive-shell
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/jupyter-lab
