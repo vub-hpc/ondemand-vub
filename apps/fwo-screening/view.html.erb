@@ -1,0 +1,11 @@
+<% esc = ->(s) { ERB::Util.html_escape(s.to_s) } %>
+<% if auth_code.to_s != "" %>
+<p><strong>Sign in to OneDrive/SharePoint:</strong> open
+<a href="<%= esc.(auth_url) %>" target="_blank"><%= esc.(auth_url) %></a> and enter this code:</p>
+<p><code style="font-size: 1.5em;"><%= esc.(auth_code) %></code></p>
+<p>The code is valid for about 15 minutes after the job started. Once you have signed in, the job continues automatically.</p>
+<% else %>
+<p>Using your stored OneDrive login.</p>
+<% end %>
+<p>The job downloads the SharePoint folder, processes it and then ends. Progress:
+<a href="/pun/sys/dashboard/files/fs<%= esc.(session_dir) %>/output.log" target="_blank">output.log</a></p>

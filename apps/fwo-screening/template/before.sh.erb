@@ -1,0 +1,68 @@
+<%= ERB.new(File.read('../common_files/ood_session.sh.erb'), eoutvar: 'child').result(binding) %>
+<%= ERB.new(File.read('../common_files/work_directory.sh.erb'), eoutvar: 'child').result(binding) %>
+<%= ERB.new(File.read('../common_files/job_environment.sh.erb'), eoutvar: 'child').result(binding) %>
+
+<% require 'shellwords' %>
+
+# App-owned onedrive confdir (never the user's ~/.config/onedrive).
+# The onedrive client is  used for the device-code login
+export CONF="$VSC_DATA/.config/fwo-screening"
+mkdir -pm 700 "$CONF"
+echo 'use_device_auth = "true"' > "$CONF/config"
+
+export DATA_DIR="/tmp/sharepoint-sync"
+mkdir -p "$DATA_DIR"
+
+<% sharepoint = context.sharepoint_link.to_s.strip
+  if sharepoint.blank?
+    sharepoint = "https://vub.sharepoint.com/:f:/r/sites/"\
+                 "Departement-Research/Gedeelde%20documenten/"\
+                 "21_07_Funding_Calls_Onderzoek/4_VLAANDEREN/"\
+                 "FWO/FWO_Reviewer?d=w9baaa993dd65461181f4acf7fd28ca05&"\
+                 "csf=1&web=1&e=xnw2X9"
+  end %>
+export SHAREPOINT_LINK=<%= sharepoint.shellescape %>
+
+<% branch = context.screening_branch.to_s.strip
+   branch = "main" if branch.empty? %>
+export SCREENING_BRANCH=<%= branch.shellescape %>
+
+# Values passed to view.html.erb via conn_params (see submit.yml.erb)
+export session_dir="$OOD_SESSION_STAGED_ROOT"
+export auth_url=""
+export auth_code=""
+
+# Decide whether a (re)login is needed; the login itself runs in script.sh,
+# after.sh picks up the device code from AUTH_LOG.
+export AUTH_LOG="$OOD_SESSION_STAGED_ROOT/onedrive_auth.log"
+export ONEDRIVE_CLIENT_ID=d50ca740-c83f-4d1b-b616-12c519384f0c
+NEED_AUTH=0
+<% if context.set_up_onedrive.to_s == '1' %>
+echo "Reauthentication requested: removing the stored OneDrive login"
+rm -f "$CONF/refresh_token"
+<% end %>
+if [[ ! -s "$CONF/refresh_token" ]]; then
+  echo "No stored OneDrive login: a device-code login is needed"
+  NEED_AUTH=1
+elif ! curl -sf -o /dev/null https://login.microsoftonline.com/common/oauth2/v2.0/token \
+       --data-urlencode client_id="$ONEDRIVE_CLIENT_ID" \
+       --data-urlencode grant_type=refresh_token \
+       --data-urlencode "refresh_token=$(cat "$CONF/refresh_token")" \
+       --data-urlencode 'scope=Files.ReadWrite.All Sites.ReadWrite.All offline_access'; then
+  echo "Stored OneDrive login is no longer valid: a device-code login is needed"
+  rm -f "$CONF/refresh_token"
+  NEED_AUTH=1
+else
+  echo "Using the stored OneDrive login"
+fi
+export NEED_AUTH
+
+<%
+  choice = context.screening_model.to_s
+  gguf   = choice == "gguf"   ? context.gguf_file.to_s.strip         : ""
+  store  = choice == "custom" ? context.ollama_models_dir.to_s.strip : "/databases/ollama"
+  model  = choice == "custom" ? context.custom_model.to_s.strip      : choice
+%>
+export SCREENING_GGUF_FILE=<%= gguf.shellescape %>
+export OLLAMA_STORE=<%= store.shellescape %>
+export SCREENING_MODEL=<%= model.shellescape %>

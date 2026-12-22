@@ -1,0 +1,19 @@
+# If a login is needed, wait for the onedrive client (started by script.sh) to print the
+# device code, and export it so view.html.erb can show it (conn_params auth_url/auth_code).
+if (( NEED_AUTH )); then
+  echo "Waiting for the OneDrive device code ..."
+  SECONDS=0
+  until grep -q 'Enter the following code when prompted:' "$AUTH_LOG" 2>/dev/null || (( SECONDS >= 60 )); do
+    sleep 1
+  done
+
+  auth_code=$(sed -n 's/.*Enter the following code when prompted: *\([^ ]*\).*/\1/p' "$AUTH_LOG" 2>/dev/null | tail -n 1 | tr -d '\r')
+  auth_url=$(grep -oE 'https://[^ ]+' "$AUTH_LOG" 2>/dev/null | head -n 1 | tr -d '\r')
+  export auth_code auth_url
+
+  if [[ -n "$auth_code" ]]; then
+    echo "Device code ready: open $auth_url and enter the code shown on the session card"
+  else
+    echo "WARNING: no device code found in $AUTH_LOG after 60s"
+  fi
+fi

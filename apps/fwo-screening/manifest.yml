@@ -1,0 +1,7 @@
+---
+name: FWO Screening
+category: Interactive Apps
+subcategory: Testing
+role: batch_connect
+description: |
+  Run the FWO postdoc screening pipeline

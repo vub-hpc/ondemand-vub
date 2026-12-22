@@ -1,0 +1,110 @@
+#!/usr/bin/bash -l
+
+<%= ERB.new(File.read('../common_files/work_directory_change.sh.erb'), eoutvar: 'child').result(binding) %>
+
+
+# Settings
+
+REPO_URL=git@github.com:vub-hpc/screeningtools-onderzoek.git
+DEPLOY_KEY=/apps/brussel/licenses/screeningtools-onderzoek/screeningtools_onderzoek_deploykey
+# GitHub's published ed25519 host key, see
+# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+GITHUB_HOSTKEY='github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
+MODULES=(uv/0.11.28-GCCcore-15.2.0 llama.cpp/1.1.1-gfbf-2026.1-CUDA-13.3.0)
+export UV_PYTHON=3.14 SCREENING_SCRATCH="$DATA_DIR" SCREENING_LLAMA_SLOTS=4 SCREENING_LLAMA_CONTEXT=32768
+
+
+# Helpers
+
+status() { echo "$(date '+%F %T') $*"; }
+error_exit() { status "ERROR: $*"; exit 1; }
+
+# Shallow clone of one branch with the read-only deploy key (used in place, never copied).
+clone_repo() {   # $1 = branch, $2 = destination
+  local ssh=(ssh -F /dev/null -i "$DEPLOY_KEY"
+    -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes     # only the deploy key, never prompt
+    -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519     # pinned GitHub key, no known_hosts files
+    -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/dev/null
+    -o "KnownHostsCommand=/usr/bin/echo $GITHUB_HOSTKEY")
+  git -c core.sshCommand="$(printf '%q ' "${ssh[@]}")" \
+    clone --quiet --depth 1 --single-branch --branch "$1" "$REPO_URL" "$2"
+}
+
+# Ollama model name (name:tag) -> GGUF blob path in an Ollama models dir.
+resolve_ollama_model() {   # $1 = models dir, $2 = name:tag -> prints blob path
+  local name=${2%:*} tag=${2##*:} digest
+  case $name in
+    */*/*) ;;                                          # hf.co/org/repo
+    */*)   name="registry.ollama.ai/$name" ;;          # user/model
+    *)     name="registry.ollama.ai/library/$name" ;;  # qwen3
+  esac
+  digest=$(jq -r '.layers[] | select(.mediaType=="application/vnd.ollama.image.model") | .digest' \
+           "$1/manifests/$name/$tag" 2>/dev/null) && [[ -n $digest ]] || return 1
+  printf '%s\n' "$1/blobs/${digest/:/-}"
+}
+
+
+# Steps
+
+<% unless context.global_prerun.to_s.strip.empty? %>
+status "== Pre-run scriptlet"
+<%= context.global_prerun.gsub("\r", "") %>
+<% end %>
+
+status "== Step 1: OneDrive login"
+# Only if before.sh decided auth is needed; after.sh reads the device code from AUTH_LOG
+# and shows it on the session card. stdbuf makes the client flush the code immediately.
+if (( NEED_AUTH )); then
+  status "Starting device-code login (code is shown on the session card)"
+  stdbuf -oL -eL onedrive --confdir "$CONF" </dev/null >"$AUTH_LOG" 2>&1
+  if [[ ! -s "$CONF/refresh_token" ]]; then
+    cat "$AUTH_LOG"
+    error_exit "OneDrive login was not completed (client output above)"
+  fi
+  status "OneDrive login completed"
+else
+  status "Using the stored OneDrive login"
+fi
+
+
+status "== Step 2: Download SharePoint folder (read-only towards SharePoint)"
+bash "$OOD_SESSION_STAGED_ROOT/sharepoint_rclone.sh" download || error_exit "download failed"
+source "$OOD_SESSION_STAGED_ROOT/sharepoint.env"     # provides LOCAL
+
+
+status "== Step 3: Fetch screening tools ($SCREENING_BRANCH)"
+repo="$DATA_DIR/screeningtools-onderzoek"
+clone_repo "$SCREENING_BRANCH" "$repo" || error_exit "could not clone branch '$SCREENING_BRANCH'"
+status "Using commit $(git -C "$repo" rev-parse --short HEAD)"
+
+
+status "== Step 4: Select model"
+# Sets SCREENING_GGUF to the user's choice.
+if [[ $SCREENING_MODEL == gguf ]]; then   # "GGUF file…" was chosen in the form
+  [[ -n $SCREENING_GGUF_FILE ]] || error_exit "no GGUF file selected"
+  SCREENING_GGUF=$SCREENING_GGUF_FILE SCREENING_MODEL=$(basename -- "$SCREENING_GGUF_FILE")
+else  # If Ollama model: we need to return correct blob from model name
+  SCREENING_GGUF=$(resolve_ollama_model "$OLLAMA_STORE" "$SCREENING_MODEL") \
+    || error_exit "model '$SCREENING_MODEL' not found in '$OLLAMA_STORE'"
+fi
+export SCREENING_GGUF
+status "Model: $SCREENING_MODEL ($SCREENING_GGUF)"
+
+
+status "== Step 5: Prepare Python environment"
+ml "${MODULES[@]}"
+export SCREENING_UV_CACHE_DIR="$DATA_DIR/uv-cache"
+( cd "$repo" && UV_CACHE_DIR="$SCREENING_UV_CACHE_DIR" UV_PROJECT_ENVIRONMENT="$DATA_DIR/prefetch-venv" \
+    uv sync --locked ) || error_exit "uv sync failed"
+export UV_OFFLINE=1
+
+
+status "== Step 6: Run screening in a network namespace: llama-server is only reachable from inside"
+PYTHONUNBUFFERED=1 unshare -rn bash -c 'ip link set lo up && exec bash "$@"' _ \
+  "$repo/hpc/run-screening.sh" "$repo" HEAD fwo-postdoc-screening \
+  "$LOCAL/input" "$LOCAL/output" --run-summary || error_exit "screening failed"
+
+
+status "== Step 7: Upload results to SharePoint (output/)"
+bash "$OOD_SESSION_STAGED_ROOT/sharepoint_rclone.sh" upload || error_exit "upload failed"
+status "Done. Results are in SharePoint under output/"
