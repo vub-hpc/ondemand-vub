@@ -7,7 +7,7 @@ attributes:
     help: |
       Discard the stored OneDrive login and sign in again with a device code (shown on the session card).
     widget: check_box
-    value: "0"
+    cacheable: false
   sharepoint_link:
     label: "Sharepoint Link"
     help: "Go to the sharepoint folder in your browser and paste the link obtained from the Copy link button. (Default: The link of Departement Research at 21_07_Funding_Calls_Onderzoek/4_VLAANDEREN/FWO/FWO_Reviewer)"
@@ -43,13 +43,11 @@ attributes:
     help: "A <code>.gguf</code> model file. For split models, pick the first part (<code>…-00001-of-0000N.gguf</code>); the other parts must be in the same folder."
     widget: "path_selector"
     show_files: true
-    cacheable: false
   ollama_models_dir:
     label: "Ollama models directory"
     help: "Directory containing <code>manifests</code> and <code>blobs</code>."
     widget: "path_selector"
     show_files: false
-    cacheable: false
   custom_model:
     label: "Model name"
     help: "As in <code>ollama list</code>, e.g. <code>qwen3:8b</code> or <code>hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:Q4_K_M</code>."
