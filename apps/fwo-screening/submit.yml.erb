@@ -1,0 +1,19 @@
+---
+#
+# Configure the content of the job script for the batch job here
+# @see http://www.rubydoc.info/gems/ood_core/OodCore/BatchConnect/Template
+#
+batch_connect:
+  # No web server is started; the "basic" template is only used to run the job
+  # and to pass the values below (written to connection.yml after after.sh) to the views.
+  template: "basic"
+  conn_params:
+    - CONF
+    - auth_url
+    - auth_code
+    - session_dir
+
+script:
+  native:
+# This line must always be last in the `native:` section
+<%= ERB.new(File.read(File.expand_path("../common_files/common_submit.yml.erb", __dir__)), eoutvar: "@common_submit").result(binding) %>

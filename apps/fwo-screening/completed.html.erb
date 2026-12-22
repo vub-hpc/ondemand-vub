@@ -1,0 +1,12 @@
+<%# Do not print anything if the job was cancelled before connection.yml was created. %>
+<% conf = (connect.CONF rescue nil) %>
+<% if conf %>
+Your OneDrive login is stored on the cluster, so later runs do not ask for a new code.
+To remove it from the cluster, run this in any shell on the cluster:
+
+`onedrive --confdir="<%= conf %>" --logout`
+
+This only deletes the copy on the cluster. To also invalidate the login at Microsoft, use
+"Sign out everywhere" on <https://mysignins.microsoft.com/security-info>
+(this signs you out of all your Microsoft sessions).
+<% end %>

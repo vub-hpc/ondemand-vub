@@ -10,7 +10,7 @@ install -Dpm644 %{_datadir}/ondemand-vub/%1/ondemand.d/general_options.yml %{_sy
 
 Summary: Scripts, customizations and tools for Open OnDemand
 Name: ondemand-vub
-Version: 2.74
+Version: 2.75
 Release: 1
 BuildArch: noarch
 License: GPL
@@ -101,6 +101,9 @@ chmod 0750 %{_localstatedir}/www/ood/apps/sys/abaqus
 # 2610399 is the gid for the bbigdata2627 group
 chown root:2610399 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0750 %{_localstatedir}/www/ood/apps/sys/spark
+# 2610467 is the gid for the bresearch_screening group
+chown root:2610467 %{_localstatedir}/www/ood/apps/sys/fwo-screening
+chmod 0750 %{_localstatedir}/www/ood/apps/sys/fwo-screening
 
 %post sofia
 %install_cluster_files sofia
@@ -108,8 +111,11 @@ chmod 0000 %{_localstatedir}/www/ood/apps/sys/abaqus
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/applied_cfd_desktop
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/spark
 chmod 0000 %{_localstatedir}/www/ood/apps/sys/librechat
+chmod 0000 %{_localstatedir}/www/ood/apps/sys/fwo-screening
 
 %changelog
+* Tue Dec 22 2026 Jarne Renders <jarne.thijs.renders@vub.be>
+- Add FWO Screening app for RESEARCH
 * Fri Dec 18 2026 Cintia Willemyns <cintia.willemyns@vub.be>
 - Fix GPU resource submission errors on Anansi in Chromium-based browsers.
 * Fri Dec 11 2026 Jarne Renders <jarne.thijs.renders@vub.be>

@@ -1,0 +1,83 @@
+<% is_sofia = OodAppkit.clusters.any? { |c| c.id.to_s == "sofia" } %>
+---
+# app-specific attributes
+attributes:
+  set_up_onedrive:
+    label: "Reauthenticate to OneDrive"
+    help: |
+      Discard the stored OneDrive login and sign in again with a device code (shown on the session card).
+    widget: check_box
+    value: "0"
+  sharepoint_link:
+    label: "Sharepoint Link"
+    help: "Go to the sharepoint folder in your browser and paste the link obtained from the Copy link button. (Default: The link of Departement Research at 21_07_Funding_Calls_Onderzoek/4_VLAANDEREN/FWO/FWO_Reviewer)"
+    widget: text_field
+  screening_branch:
+    label: "Screening tools branch"
+    help: "Branch of the screeningtools-onderzoek repository to run (default: main)."
+    widget: text_field
+    value: "main"
+<%
+  default_store = "/databases/ollama"
+  models = Dir.glob(File.join(default_store, "manifests", "*", "*", "*", "*")).select { |f| File.file?(f) }.map { |f|
+    host, ns, repo, tag = f.split("/").last(4)
+    name = host == "registry.ollama.ai" ? (ns == "library" ? repo : "#{ns}/#{repo}") : "#{host}/#{ns}/#{repo}"
+    "#{name}:#{tag}"
+  }.reject { |m| m.start_with?("bge-m3:") }.sort_by(&:downcase)
+  default_model = "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:Q4_K_M"
+  default_model = models.first || "custom" unless models.include?(default_model)
+%>
+  screening_model:
+    label: "Model"
+    widget: select
+    value: <%= default_model.to_json %>
+    options:
+<% models.each do |m| %>
+      - [<%= m.to_json %>, <%= m.to_json %>,
+         data-hide-ollama-models-dir: true, data-hide-custom-model: true, data-hide-gguf-file: true]
+<% end %>
+      - ["GGUF file…", "gguf", data-hide-ollama-models-dir: true, data-hide-custom-model: true]
+      - ["Other Ollama models directory…", "custom", data-hide-gguf-file: true]
+  gguf_file:
+    label: "GGUF file"
+    help: "A <code>.gguf</code> model file. For split models, pick the first part (<code>…-00001-of-0000N.gguf</code>); the other parts must be in the same folder."
+    widget: "path_selector"
+    show_files: true
+    cacheable: false
+  ollama_models_dir:
+    label: "Ollama models directory"
+    help: "Directory containing <code>manifests</code> and <code>blobs</code>."
+    widget: "path_selector"
+    show_files: false
+    cacheable: false
+  custom_model:
+    label: "Model name"
+    help: "As in <code>ollama list</code>, e.g. <code>qwen3:8b</code> or <code>hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:Q4_K_M</code>."
+    widget: text_field
+<%= ERB.new(File.read(File.expand_path("../common_files/extra_attributes.yml.erb", __dir__)), eoutvar: "@common_attrs").result(binding) %>
+
+form:
+  - cluster
+<% if is_sofia %>
+  - sofia_queues
+  - auto_accounts
+<% end %>
+  - global_num_cores
+  - dynamic_num_gpu_slots
+  - global_bc_num_shards
+  - bc_num_hours
+  - sharepoint_link
+  - screening_branch
+  - screening_model
+  - gguf_file
+  - ollama_models_dir
+  - custom_model
+  - global_working_dir
+  - global_prerun
+  - bc_email_on_started
+  - set_up_onedrive
+  - global_advanced
+<% unless is_sofia %>
+  - auto_queues
+<% end %>
+  - global_advanced_num_nodes
